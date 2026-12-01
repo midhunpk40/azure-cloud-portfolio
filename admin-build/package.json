@@ -1,0 +1,21 @@
+{
+  "name": "admin-build",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "esbuild auth.js --bundle --minify --outfile=../admin-auth.js && esbuild admin-dashboard.js --bundle --minify --outfile=../admin-dashboard.js",
+    "dev": "node dev-server.cjs",
+    "test": "node --check admin-dashboard.js && node --check dev-server.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@azure/msal-browser": "^5.30.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

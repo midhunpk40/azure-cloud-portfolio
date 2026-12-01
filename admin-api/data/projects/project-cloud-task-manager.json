@@ -1,0 +1,90 @@
+{
+  "id": "project-cloud-task-manager",
+  "title": "Cloud Task Manager",
+  "category": "Cloud Containers & CI/CD",
+  "featured": false,
+  "subtitle": "Built and containerized a Flask task manager with Docker, deployed on AWS ECS Fargate, with automated GitHub Actions CI/CD via GitHub OIDC.",
+  "shortDescription": "Built and containerized a Flask-based task management application using Docker, deployed to AWS ECS Fargate via Amazon ECR, with automated GitHub Actions CI/CD using GitHub OIDC and AWS IAM.",
+  "fullDescription": "A containerized, cloud-native task management application designed for production reliability. Built with Python Flask and SQLite, containerized using Docker, and deployed on serverless container infrastructure using AWS ECS Fargate and Amazon ECR. The project features a fully automated continuous integration and continuous deployment (CI/CD) pipeline implemented with GitHub Actions. By leveraging GitHub OIDC federation with AWS IAM, deployments are executed without stored static access keys, automatically building Docker images, pushing to ECR, and initiating rolling deployments to ECS on every push to main.",
+  "highlights": [
+    "Built and containerized a Flask-based task management application using Docker, with SQLite for persistent data storage.",
+    "Deployed on AWS ECS Fargate using Amazon ECR, VPC networking, and Security Groups for controlled network access.",
+    "Implemented a GitHub Actions CI/CD pipeline with GitHub OIDC and AWS IAM, automating Docker image builds, ECR pushes, and ECS deployments on every push to main.",
+    "Secured cloud delivery by eliminating static AWS credentials in GitHub Secrets, adopting short-lived STS tokens through OpenID Connect (OIDC) identity provider federation."
+  ],
+  "techStack": [
+    "AWS ECS Fargate",
+    "Amazon ECR",
+    "Docker",
+    "GitHub Actions",
+    "CI/CD Pipelines",
+    "GitHub OIDC",
+    "AWS IAM",
+    "Python Flask",
+    "SQLite",
+    "AWS VPC & Security Groups"
+  ],
+  "icon": "container",
+  "pdfUrl": null,
+  "githubUrl": "https://github.com/midhunpk40/cloud-task-manager",
+  "documentation": {
+    "overview": "Built, containerized, and deployed a Python Flask task management application on AWS ECS Fargate with zero-downtime rolling updates, automated container registry workflows via Amazon ECR, and secure keyless CI/CD automation through GitHub Actions OIDC.",
+    "environment": [
+      {
+        "label": "Cloud Platform",
+        "value": "Amazon Web Services (AWS)"
+      },
+      {
+        "label": "Container Compute",
+        "value": "AWS ECS Fargate (Serverless)"
+      },
+      {
+        "label": "Container Registry",
+        "value": "Amazon Elastic Container Registry (ECR)"
+      },
+      {
+        "label": "CI/CD Orchestration",
+        "value": "GitHub Actions Workflows"
+      },
+      {
+        "label": "Identity & Security",
+        "value": "GitHub OIDC + AWS IAM Role"
+      },
+      {
+        "label": "Application Stack",
+        "value": "Python 3.11, Flask, SQLite, Gunicorn"
+      }
+    ],
+    "steps": [
+      "Crafted a lean, production-ready Dockerfile packaging Flask, Gunicorn, and application dependencies.",
+      "Created an Amazon ECR repository with image vulnerability scanning on push and immutable tags.",
+      "Configured AWS IAM Identity Provider for GitHub Actions with OpenID Connect (OIDC) and defined trust policies for main branch deployments.",
+      "Built the GitHub Actions workflow (.github/workflows/deploy.yml) configuring AWS credentials via aws-actions/configure-aws-credentials.",
+      "Provisioned an AWS ECS Cluster and defined a Fargate Task Definition with memory, CPU limits, log streaming to CloudWatch, and execution roles.",
+      "Configured ECS Fargate Service with VPC subnets and security groups, verifying automated rolling task deployments upon git commits."
+    ],
+    "results": [
+      {
+        "test": "Docker Containerization",
+        "outcome": "Application packaged into lightweight container image with clean dependency isolation",
+        "status": "Pass"
+      },
+      {
+        "test": "GitHub OIDC Authentication",
+        "outcome": "GitHub Actions assumes AWS IAM role securely without long-lived secret keys",
+        "status": "Pass"
+      },
+      {
+        "test": "ECR Image Push",
+        "outcome": "Automated container builds push tagged release images directly to Amazon ECR",
+        "status": "Pass"
+      },
+      {
+        "test": "ECS Fargate Rolling Deploy",
+        "outcome": "ECS service updates running tasks with zero service disruption or dropped requests",
+        "status": "Pass"
+      }
+    ]
+  },
+  "status": "published"
+}

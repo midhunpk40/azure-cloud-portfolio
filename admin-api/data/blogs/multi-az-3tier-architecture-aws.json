@@ -1,0 +1,26 @@
+{
+  "id": "multi-az-3tier-architecture-aws",
+  "title": "Architecting Multi-AZ Resilient 3-Tier Infrastructure on AWS with Private Subnet Isolation",
+  "category": "Cloud Architecture",
+  "featured": false,
+  "date": "Nov 12, 2026",
+  "readTime": "8 min read",
+  "author": "Midhun P K",
+  "authorRole": "Cloud & DevOps Intern",
+  "excerpt": "Deep-dive into partitioning production web environments into segmented subnets, enforcing security group boundaries on Amazon RDS MySQL, and credential-less S3 integration via IAM Instance Profiles.",
+  "tags": [
+    "AWS",
+    "VPC",
+    "EC2",
+    "RDS MySQL",
+    "S3",
+    "Security Groups",
+    "Multi-AZ"
+  ],
+  "relatedIds": [
+    "zero-secret-ci-cd-aws-oidc",
+    "serverless-azure-portfolio-platform"
+  ],
+  "content": "\n      <h3>The Classical 3-Tier Enterprise Model</h3>\n      <p>The 3-tier architecture remains the bedrock of dependable cloud systems. By strictly isolating the presentation tier (web server), logic tier (application backend), and persistence tier (relational database), organizations achieve fault tolerance, compartmentalized security, and independent scalability across Availability Zones.</p>\n\n      <h3>Network Topology & Subnet Segmentation</h3>\n      <p>A production VPC should span at least two Availability Zones (e.g., <code>us-east-1a</code> and <code>us-east-1b</code>) to guarantee high availability. Subnets are divided into two distinct visibility domains:</p>\n\n      <div class=\"blog-spec-grid\">\n        <div class=\"blog-spec-item\">\n          <strong>Public Web Tier (10.0.1.0/24 & 10.0.2.0/24)</strong>\n          <p>Connected to an Internet Gateway (IGW). Hosts internet-facing compute instances or Application Load Balancers accepting inbound HTTP (80) and HTTPS (443).</p>\n        </div>\n        <div class=\"blog-spec-item\">\n          <strong>Private Database Tier (10.0.11.0/24 & 10.0.12.0/24)</strong>\n          <p>Has no route to the Internet Gateway. Allocates Amazon RDS DB Subnet Groups completely inaccessible from public DNS or external IP routing.</p>\n        </div>\n      </div>\n\n      <h3>Enforcing Least-Privilege Security Group Ingress</h3>\n      <p>The database tier security group (<code>db-sg</code>) should never reference an IP CIDR block for application ingress. Instead, it references the ID of the web security group (<code>web-sg</code>):</p>\n      <pre><code># Example AWS CLI Security Group Rule Configuration\naws ec2 authorize-security-group-ingress \\\n  --group-id sg-0dbmysqlgroup123 \\\n  --protocol tcp \\\n  --port 3306 \\\n  --source-group sg-0webappgroup456</code></pre>\n      <p>This dynamic linkage ensures that even if new EC2 compute instances are spun up within <code>web-sg</code> across Availability Zones, they automatically receive authorized connectivity to port 3306 without altering database firewall rules.</p>\n\n      <h3>Credential-Less Object Storage with AWS SDK v3</h3>\n      <p>Rather than injecting AWS access keys into <code>.env</code> files on EC2 instances, attach an IAM Role containing an Amazon S3 policy as an EC2 Instance Profile. The AWS SDK v3 automatically discovers temporary credentials from the instance metadata service (IMDSv2):</p>\n      <pre><code>import { S3Client, PutObjectCommand } from \"@aws-sdk/client-s3\";\n\n// Client automatically resolves credentials via IAM Instance Profile\nconst s3 = new S3Client({ region: \"us-east-1\" });\n\nexport async function uploadMedia(fileBuffer, fileName) {\n  const command = new PutObjectCommand({\n    Bucket: \"lab-files-midhun-2026-unique\",\n    Key: `uploads/${fileName}`,\n    Body: fileBuffer,\n    ContentType: \"image/jpeg\"\n  });\n\n  return await s3.send(command);\n}</code></pre>\n\n      <h3>High Availability Verification & Fault Tolerance</h3>\n      <p>During testing, simulated instance termination in AZ <code>us-east-1a</code> confirmed that traffic automatically routed to the remaining active AZ with zero data corruption. Amazon RDS Multi-AZ replication guaranteed automated synchronous standby failover within 60 seconds.</p>\n    ",
+  "status": "published"
+}

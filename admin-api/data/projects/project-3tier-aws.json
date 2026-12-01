@@ -1,0 +1,90 @@
+{
+  "id": "project-3tier-aws",
+  "title": "Secure 3-Tier Web Application on AWS",
+  "category": "Cloud Architecture & Security",
+  "featured": false,
+  "subtitle": "Architected a secure 3-tier web app in a custom multi-AZ VPC with isolated RDS MySQL in private subnets, S3 storage, and Node.js using IAM roles.",
+  "shortDescription": "Architected a secure 3-tier web application in a custom VPC with public and private subnets across multiple Availability Zones, isolated Amazon RDS MySQL, and S3 integration via IAM instance profiles.",
+  "fullDescription": "A production-grade secure 3-tier cloud architecture deployed on Amazon Web Services (AWS). Designed with fault tolerance across multiple Availability Zones, the system partitions presentation, business logic, and persistence tiers into isolated public and private subnets. The relational database tier utilizes Amazon RDS MySQL strictly sequestered within private database subnets with inbound port 3306 restricted solely to the web application tier. Unstructured media storage is seamlessly handled by Amazon S3, integrated into a Node.js Express backend using AWS SDK v3 with temporary credentials supplied by an IAM instance profile.",
+  "highlights": [
+    "Architected a secure 3-tier web application in a custom VPC with public and private subnets across multiple Availability Zones.",
+    "Isolated the Amazon RDS MySQL database in private subnets and restricted inbound port 3306 traffic to the web tier security group only.",
+    "Integrated Amazon S3 storage with a Node.js and Express backend using AWS SDK v3, replacing static access keys with an IAM instance profile.",
+    "Enforced least-privilege security policies across route tables, Network ACLs, and AWS Security Groups to prevent unauthorized lateral movement."
+  ],
+  "techStack": [
+    "AWS VPC",
+    "Amazon EC2",
+    "Amazon RDS (MySQL)",
+    "Amazon S3",
+    "Node.js",
+    "Express.js",
+    "AWS SDK v3",
+    "IAM Instance Profiles",
+    "Security Groups",
+    "Multi-AZ"
+  ],
+  "icon": "shield-check",
+  "pdfUrl": "reports/3-tier-aws-web-application.pdf",
+  "githubUrl": "https://github.com/midhunpk40",
+  "documentation": {
+    "overview": "Designed, provisioned, and verified a hardened multi-tier web application infrastructure on AWS featuring multi-AZ subnet zoning, private Amazon RDS MySQL isolation, S3 object storage integration via AWS SDK v3, and IAM instance role credential-less access.",
+    "environment": [
+      {
+        "label": "Cloud Platform",
+        "value": "Amazon Web Services (AWS - Multi-AZ)"
+      },
+      {
+        "label": "Compute Tier",
+        "value": "Amazon EC2 (Node.js & Express Application)"
+      },
+      {
+        "label": "Database Tier",
+        "value": "Amazon RDS MySQL (Private DB Subnet Group)"
+      },
+      {
+        "label": "Storage Tier",
+        "value": "Amazon S3 (Blocked Public Access)"
+      },
+      {
+        "label": "Networking",
+        "value": "Custom VPC (10.0.0.0/16) across 2 AZs"
+      },
+      {
+        "label": "Authentication",
+        "value": "EC2 IAM Instance Profile (No Static Keys)"
+      }
+    ],
+    "steps": [
+      "Created a custom AWS VPC (10.0.0.0/16) with 2 public subnets and 2 private subnets distributed across multiple Availability Zones.",
+      "Attached an Internet Gateway for public subnets and structured isolated route tables for private database tiers.",
+      "Configured multi-tier security groups: web-sg allowing HTTP/HTTPS traffic and db-sg restricting TCP port 3306 exclusively to web-sg.",
+      "Provisioned an Amazon RDS MySQL database within a private DB subnet group with public accessibility disabled.",
+      "Created an IAM Role with Amazon S3 read/write permissions and assigned it as an EC2 Instance Profile to the application server.",
+      "Implemented backend application logic in Node.js/Express using AWS SDK v3 to stream file uploads directly to S3 and query RDS MySQL securely."
+    ],
+    "results": [
+      {
+        "test": "Database Network Isolation",
+        "outcome": "RDS MySQL is unreachable from the internet and protected in private subnets",
+        "status": "Pass"
+      },
+      {
+        "test": "Ingress Port Restriction",
+        "outcome": "MySQL port 3306 accepts incoming traffic only from instances in the web security group",
+        "status": "Pass"
+      },
+      {
+        "test": "S3 SDK v3 Integration",
+        "outcome": "Node.js backend streams uploads to S3 bucket using IAM instance profile credentials",
+        "status": "Pass"
+      },
+      {
+        "test": "High Availability & Multi-AZ",
+        "outcome": "Subnets configured across multiple AZs ensuring fault-tolerant cloud architecture",
+        "status": "Pass"
+      }
+    ]
+  },
+  "status": "published"
+}

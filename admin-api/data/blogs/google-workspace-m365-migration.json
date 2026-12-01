@@ -1,0 +1,25 @@
+{
+  "id": "google-workspace-m365-migration",
+  "title": "Zero-Downtime Cross-Platform Cutover: Migrating Google Workspace to Microsoft 365",
+  "category": "Cloud Migration",
+  "featured": false,
+  "date": "Oct 15, 2026",
+  "readTime": "6 min read",
+  "author": "Midhun P K",
+  "authorRole": "Cloud & DevOps Intern",
+  "excerpt": "A structured operational guide to cross-tenant email and mailbox migration: configuring GCP service account domain-wide delegation, Exchange Admin Center batches, and DNS MX cutover.",
+  "tags": [
+    "Microsoft 365",
+    "Google Workspace",
+    "GCP",
+    "Email Migration",
+    "DNS",
+    "EAC"
+  ],
+  "relatedIds": [
+    "serverless-azure-portfolio-platform",
+    "zero-secret-ci-cd-aws-oidc"
+  ],
+  "content": "\n      <h3>The Challenge of Enterprise Mailbox Migration</h3>\n      <p>Migrating corporate mailboxes, contacts, and calendar schedules between disparate SaaS ecosystemsâ€”specifically from Google Workspace to Microsoft 365â€”demands meticulous execution. Business communication cannot tolerate downtime or lost incoming emails during the cutover window.</p>\n\n      <h3>Pre-Migration Authentication: GCP Domain-Wide Delegation</h3>\n      <p>Rather than collecting individual user passwords, enterprise migrations leverage OAuth 2.0 service accounts:</p>\n      <ol class=\"blog-ordered-list\">\n        <li><strong>Google Cloud Project Setup:</strong> Create a dedicated project in Google Cloud Console and enable the Admin SDK and Gmail APIs.</li>\n        <li><strong>Service Account Generation:</strong> Provision an IAM service account and generate a cryptographic P12 / JSON key credential.</li>\n        <li><strong>Domain-Wide Delegation:</strong> In the Google Workspace Admin Console under Security &gt; API Controls, authorize the service account Client ID with necessary migration scopes (<code>https://mail.google.com/</code>, <code>https://www.googleapis.com/auth/admin.directory.user/</code>).</li>\n      </ol>\n\n      <h3>Exchange Admin Center (EAC) Migration Endpoint</h3>\n      <p>Inside the Microsoft 365 Exchange Admin Center, configure a Google Workspace migration endpoint utilizing the service account email and P12 certificate. Construct a CSV mapping file pairing source Google addresses with target Microsoft 365 user principals:</p>\n      <pre><code>EmailAddress\nmidhun@company.com\nalex@company.com\nsarah@company.com</code></pre>\n\n      <h3>The Two-Stage Synchronization Strategy</h3>\n      <p>To ensure zero downtime, migrations are executed in two distinct phases:</p>\n      <div class=\"blog-callout\">\n        <i data-lucide=\"mail\"></i>\n        <div>\n          <strong>Initial Sync vs. Delta Cutover:</strong>\n          <span>The initial migration batch transfers 95% of historical emails and attachments while users continue working in Google Workspace. Once completed, a final delta sync copies newly arrived messages immediately prior to DNS MX record modification.</span>\n        </div>\n      </div>\n\n      <h3>DNS MX Cutover & Mail Flow Switch</h3>\n      <p>Lower TTL values on existing MX and SPF records 48 hours prior to cutover. During the final maintenance window, update the primary MX record to point to Microsoft 365 mail protection (e.g., <code>company-com.mail.protection.outlook.com</code>). Because both environments remain synchronized, inbound emails transition effortlessly without bouncing or message drop.</p>\n    ",
+  "status": "published"
+}

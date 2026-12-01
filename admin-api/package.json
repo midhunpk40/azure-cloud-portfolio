@@ -1,0 +1,19 @@
+
+{
+  "name": "portfolio-admin-api",
+  "version": "1.0.0",
+  "description": "Azure Functions API for portfolio CMS administration",
+  "main": "src/functions/*.js",
+  "scripts": {
+    "start": "func start --javascript --port 7071",
+    "check": "node --check src/functions/adminMe.js && node --check src/functions/adminContent.js && node --check src/services/contentStore.js && node --check src/shared/auth.js && node --check src/shared/contentValidation.js && node --check src/shared/adminHttp.js"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.17.1",
+    "@azure/identity": "^4.10.2",
+    "@azure/storage-blob": "^12.28.0",
+    "dotenv": "^18.0.10",
+    "jose": "^6.2.18",
+    "sanitize-html": "^2.17.0"
+  }
+}

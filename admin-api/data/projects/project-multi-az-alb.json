@@ -1,0 +1,89 @@
+{
+  "id": "project-multi-az-alb",
+  "title": "High-Availability Multi-AZ Web Architecture with ALB",
+  "category": "High Availability & Networking",
+  "featured": false,
+  "subtitle": "Eliminated single points of failure by moving web servers behind an internet-facing Application Load Balancer across two AZs with automated User Data.",
+  "shortDescription": "Designed a fault-tolerant multi-AZ web architecture on AWS utilizing an internet-facing Application Load Balancer (ALB), automated Apache web servers via User Data scripts, and round-robin health-checked distribution.",
+  "fullDescription": "A resilient, fault-tolerant web server architecture deployed on Amazon Web Services (AWS) to eliminate single points of failure. The architecture transitions a vulnerable single-server workload into a distributed multi-Availability Zone topology fronted by an internet-facing Application Load Balancer (ALB). Multiple Linux EC2 web servers are deployed across separate Availability Zones, with bootstrap installation and web service configuration fully automated using EC2 User Data bash scripts. Features continuous Target Group health monitoring and round-robin traffic routing.",
+  "highlights": [
+    "Removed single points of failure by moving a single-server setup behind an internet-facing Application Load Balancer.",
+    "Deployed Linux EC2 web servers across two Availability Zones, automating Apache installation with User Data scripts.",
+    "Configured Target Group health checks and verified round-robin traffic distribution across healthy instances.",
+    "Implemented decoupled security group layers ensuring backend EC2 instances accept HTTP traffic exclusively from the ALB."
+  ],
+  "techStack": [
+    "AWS ALB",
+    "Amazon EC2",
+    "Application Load Balancer",
+    "Target Groups",
+    "Apache HTTP Server",
+    "Linux",
+    "User Data Scripts",
+    "Multi-AZ Architecture",
+    "AWS VPC"
+  ],
+  "icon": "network",
+  "pdfUrl": null,
+  "githubUrl": "https://github.com/midhunpk40",
+  "documentation": {
+    "overview": "Transformed a standalone server setup into a fault-tolerant, high-availability multi-AZ deployment on AWS utilizing an internet-facing Application Load Balancer, automated User Data provisioning, and automated target group health probing.",
+    "environment": [
+      {
+        "label": "Cloud Platform",
+        "value": "Amazon Web Services (AWS)"
+      },
+      {
+        "label": "Load Balancer",
+        "value": "Internet-Facing Application Load Balancer (ALB)"
+      },
+      {
+        "label": "Compute Tier",
+        "value": "Linux EC2 Instances across 2 Availability Zones"
+      },
+      {
+        "label": "Web Server",
+        "value": "Apache HTTP Server (httpd)"
+      },
+      {
+        "label": "Automation",
+        "value": "EC2 User Data Bash Scripts"
+      },
+      {
+        "label": "Routing Strategy",
+        "value": "Target Group with Round-Robin & Health Checks"
+      }
+    ],
+    "steps": [
+      "Configured a multi-AZ VPC topology with public subnets spanning Availability Zones us-east-1a and us-east-1b.",
+      "Created an ALB Security Group accepting public HTTP traffic on port 80 and an EC2 Security Group restricting inbound port 80 to the ALB Security Group.",
+      "Authored an EC2 User Data bash script automating system updates, Apache httpd installation, service startup, and generating dynamic server identification pages.",
+      "Launched EC2 Linux web server instances in both Availability Zones with the automated User Data script.",
+      "Configured an ALB Target Group with HTTP health check parameters (path: '/', interval: 30s, healthy threshold: 2).",
+      "Provisioned the Application Load Balancer, mapped public subnets, attached listeners, and verified active round-robin routing across healthy targets."
+    ],
+    "results": [
+      {
+        "test": "Automated User Data Bootstrapping",
+        "outcome": "Apache HTTP server installs and starts automatically on EC2 launch without manual intervention",
+        "status": "Pass"
+      },
+      {
+        "test": "Round-Robin Traffic Balancing",
+        "outcome": "Consecutive HTTP requests distribute evenly across healthy instances in both AZs",
+        "status": "Pass"
+      },
+      {
+        "test": "Target Group Health Monitoring",
+        "outcome": "ALB regularly probes target endpoints and routes traffic solely to healthy instances",
+        "status": "Pass"
+      },
+      {
+        "test": "Fault Tolerance Validation",
+        "outcome": "Architecture retains high availability when an instance or AZ experiences failure",
+        "status": "Pass"
+      }
+    ]
+  },
+  "status": "published"
+}
