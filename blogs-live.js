@@ -1,11 +1,12 @@
-﻿"use strict";
+"use strict";
 
 (() => {
-    const API_BASE =
+    const API_BASE = (
         window.APP_CONFIG?.CMS_API_BASE ||
         (["localhost", "127.0.0.1"].includes(window.location.hostname)
-            ? "http://localhost:7071"
-            : "");
+            ? "http://localhost:7073"
+            : window.APP_CONFIG?.API_BASE || "")
+    ).replace(/\/+$/, "");
 
     window.BLOG_DATA_READY = (async () => {
         if (!API_BASE) {

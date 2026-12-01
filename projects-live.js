@@ -1,12 +1,13 @@
-﻿"use strict";
+"use strict";
 
 (() => {
-    const LOCAL_API = "http://localhost:7071";
-    const API_BASE =
+    const LOCAL_API = "http://localhost:7073";
+    const API_BASE = (
         window.APP_CONFIG?.CMS_API_BASE ||
         (["localhost", "127.0.0.1"].includes(window.location.hostname)
             ? LOCAL_API
-            : "");
+            : window.APP_CONFIG?.API_BASE || "")
+    ).replace(/\/+$/, "");
 
     const escapeHTML = (value) =>
         String(value ?? "").replace(/[&<>"']/g, (character) => ({

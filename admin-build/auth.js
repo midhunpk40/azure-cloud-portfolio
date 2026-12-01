@@ -9,11 +9,16 @@ const CLIENT_ID = "151ddccf-d226-4f3b-8684-00420729eee3";
 const API_SCOPE =
     "api://29de6819-f290-42da-947c-feeb09ae3897/access_as_user";
 
-const ADMIN_API_URL =
-    "http://localhost:7071/api/portfolio-admin/me";
+const API_BASE = (
+    window.APP_CONFIG?.CMS_API_BASE ||
+    (["localhost", "127.0.0.1"].includes(window.location.hostname)
+        ? "http://localhost:7073"
+        : window.APP_CONFIG?.API_BASE || "")
+).replace(/\/+$/, "");
 
-const ADMIN_CONTENT_API =
-    "http://localhost:7071/api/portfolio-admin/content";
+const ADMIN_API_URL = `${API_BASE}/api/portfolio-admin/me`;
+
+const ADMIN_CONTENT_API = `${API_BASE}/api/portfolio-admin/content`;
 
 const REDIRECT_URI = `${window.location.origin}/admin.html`;
 
@@ -340,19 +345,41 @@ elements.logoutButton.addEventListener("click", async () => {
 elements.tokenButton.addEventListener("click", acquireApiToken);
 
 window.portfolioAdmin = Object.freeze({
-    listContent: (collection, status = null) =>
-        requestAdminContent(collection, "GET", null, null, status),
+    listContent: async (collection, status = null) => {
+        const result = await requestAdminContent(
+            collection, "GET", null, null, status
+        );
 
-    getContent: (collection, id) =>
-        requestAdminContent(collection, "GET", id),
+        return Array.isArray(result)
+            ? result
+            : (result.items || []);
+    },
 
-    createContent: (collection, content) =>
-        requestAdminContent(collection, "POST", null, content),
+    getContent: async (collection, id) => {
+        const result = await requestAdminContent(
+            collection, "GET", id
+        );
 
-    updateContent: (collection, id, changes) =>
-        requestAdminContent(collection, "PUT", id, changes),
+        return result.item || result;
+    },
 
-    deleteContent: (collection, id) =>
+    createContent: async (collection, content) => {
+        const result = await requestAdminContent(
+            collection, "POST", null, content
+        );
+
+        return result.item || result;
+    },
+
+    updateContent: async (collection, id, changes) => {
+        const result = await requestAdminContent(
+            collection, "PUT", id, changes
+        );
+
+        return result.item || result;
+    },
+
+    deleteContent: async (collection, id) =>
         requestAdminContent(collection, "DELETE", id)
 });
 

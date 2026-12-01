@@ -1,4 +1,3 @@
-
 (() => {
     "use strict";
 
@@ -22,6 +21,10 @@
     function setStatus(message, error = false) {
         status.textContent = message;
         status.style.color = error ? "#ff7777" : "";
+
+        if (error) {
+            status.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
     }
 
     function setBusy(value) {
@@ -53,25 +56,6 @@
             '"': "&quot;",
             "'": "&#39;"
         })[character]);
-    }
-
-    function updateCounters() {
-        const projects = state.collection === "projects"
-            ? state.items
-            : [];
-
-        $("project-count").textContent =
-            state.collection === "projects"
-                ? projects.length
-                : $("project-count").textContent;
-
-        $("blog-count").textContent =
-            state.collection === "blogs"
-                ? state.items.length
-                : $("blog-count").textContent;
-
-        $("draft-count").textContent =
-            state.items.filter(item => item.status === "draft").length;
     }
 
     async function loadContent() {
@@ -108,10 +92,10 @@
     }
 
     function renderContent() {
-        const filter = $("status-filter").value;
+        const filter = $("status-filter").value || "all";
 
         const items = state.items.filter(item =>
-            filter === "all" || item.status === filter
+            filter === "all" || (item.status || "published") === filter
         );
 
         if (!items.length) {
@@ -119,19 +103,24 @@
             return;
         }
 
-        list.innerHTML = items.map(item => `
-            <article class="content-card">
+        list.innerHTML = items.map(item => {
+            const itemStatus = item.status || "published";
+            const badgeClass = itemStatus === "draft" ? "draft" : "published";
+
+            return `
+            <article class="content-item">
                 <div>
                     <h3>${escapeHtml(item.title)}</h3>
-                    <p>${escapeHtml(item.id)} · ${escapeHtml(item.category)}</p>
-                    <span>${escapeHtml(item.status || "draft")}</span>
+                    <p>${escapeHtml(item.id)} &middot; ${escapeHtml(item.category)}</p>
+                    <span class="content-badge ${badgeClass}">${escapeHtml(itemStatus)}</span>
                 </div>
-                <div class="content-actions">
+                <div class="content-item-actions">
                     <button type="button" data-edit="${escapeHtml(item.id)}">Edit</button>
-                    <button type="button" data-delete="${escapeHtml(item.id)}">Delete</button>
+                    <button type="button" class="delete-button" data-delete="${escapeHtml(item.id)}">Delete</button>
                 </div>
             </article>
-        `).join("");
+        `;
+        }).join("");
     }
 
     function clearEditor() {
@@ -164,33 +153,39 @@
         blogFields.hidden = state.collection !== "blogs";
 
         if (state.collection === "projects") {
-            $("field-subtitle").value = item?.subtitle || "";
-            $("field-short-description").value =
+            $("project-subtitle").value = item?.subtitle || "";
+            $("project-short-description").value =
                 item?.shortDescription || "";
-            $("field-full-description").value =
+            $("project-full-description").value =
                 item?.fullDescription || "";
-            $("field-highlights").value =
+            $("project-highlights").value =
                 (item?.highlights || []).join("\n");
-            $("field-tech-stack").value =
+            $("project-tech-stack").value =
                 (item?.techStack || []).join("\n");
-            $("field-github-url").value = item?.githubUrl || "";
-            $("field-live-url").value = item?.liveUrl || "";
-            $("field-pdf-url").value = item?.pdfUrl || "";
+            $("project-icon").value = item?.icon || "";
+            $("project-github-url").value = item?.githubUrl || "";
+            $("project-live-url").value = item?.liveUrl || "";
+            $("project-pdf-url").value = item?.pdfUrl || "";
+            $("project-documentation").value = item?.documentation
+                ? JSON.stringify(item.documentation, null, 2)
+                : "";
         } else {
-            $("field-date").value = item?.date || "";
-            $("field-read-time").value = item?.readTime || "";
-            $("field-author").value = item?.author || "";
-            $("field-author-role").value = item?.authorRole || "";
-            $("field-excerpt").value = item?.excerpt || "";
-            $("field-tags").value = (item?.tags || []).join("\n");
-            $("field-blog-content").value = item?.content || "";
+            $("blog-date").value = item?.date || "";
+            $("blog-read-time").value = item?.readTime || "";
+            $("blog-author").value = item?.author || "";
+            $("blog-author-role").value = item?.authorRole || "";
+            $("blog-excerpt").value = item?.excerpt || "";
+            $("blog-tags").value = (item?.tags || []).join("\n");
+            $("blog-related-ids").value =
+                (item?.relatedIds || []).join("\n");
+            $("blog-content").value = item?.content || "";
         }
 
         $("editor-panel").hidden = false;
     }
 
     function lines(value) {
-        return value.split("\n").map(x => x.trim()).filter(Boolean);
+        return value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
     }
 
     function collectContent() {
@@ -203,31 +198,44 @@
         };
 
         if (state.collection === "projects") {
+            const docRaw = $("project-documentation").value.trim();
+            let documentation;
+
+            if (docRaw) {
+                try {
+                    documentation = JSON.parse(docRaw);
+                } catch {
+                    throw new Error("Documentation JSON is not valid JSON.");
+                }
+            }
+
             return {
                 ...common,
-                subtitle: $("field-subtitle").value.trim(),
+                subtitle: $("project-subtitle").value.trim(),
                 shortDescription:
-                    $("field-short-description").value.trim(),
+                    $("project-short-description").value.trim(),
                 fullDescription:
-                    $("field-full-description").value.trim(),
-                highlights: lines($("field-highlights").value),
-                techStack: lines($("field-tech-stack").value),
-                githubUrl: $("field-github-url").value.trim(),
-                liveUrl: $("field-live-url").value.trim(),
-                pdfUrl: $("field-pdf-url").value.trim() || null
+                    $("project-full-description").value.trim(),
+                highlights: lines($("project-highlights").value),
+                techStack: lines($("project-tech-stack").value),
+                icon: $("project-icon").value.trim(),
+                githubUrl: $("project-github-url").value.trim(),
+                liveUrl: $("project-live-url").value.trim(),
+                pdfUrl: $("project-pdf-url").value.trim() || null,
+                ...(documentation !== undefined ? { documentation } : {})
             };
         }
 
         return {
             ...common,
-            date: $("field-date").value.trim(),
-            readTime: $("field-read-time").value.trim(),
-            author: $("field-author").value.trim(),
-            authorRole: $("field-author-role").value.trim(),
-            excerpt: $("field-excerpt").value.trim(),
-            tags: lines($("field-tags").value),
-            relatedIds: [],
-            content: $("field-blog-content").value
+            date: $("blog-date").value.trim(),
+            readTime: $("blog-read-time").value.trim(),
+            author: $("blog-author").value.trim(),
+            authorRole: $("blog-author-role").value.trim(),
+            excerpt: $("blog-excerpt").value.trim(),
+            tags: lines($("blog-tags").value),
+            relatedIds: lines($("blog-related-ids").value),
+            content: $("blog-content").value
         };
     }
 
@@ -236,10 +244,28 @@
 
         if (!state.authorized || state.busy) return;
 
-        const content = collectContent();
+        let content;
+
+        try {
+            content = collectContent();
+        } catch (error) {
+            setStatus(error.message || "Invalid form input.", true);
+            return;
+        }
 
         if (!content.id || !content.title || !content.category) {
             setStatus("Complete the required fields.", true);
+            return;
+        }
+
+        if (
+            state.collection === "blogs" &&
+            (!content.date || !content.excerpt || !content.content.trim())
+        ) {
+            setStatus(
+                "Blog articles require publication date, excerpt, and content.",
+                true
+            );
             return;
         }
 
@@ -310,6 +336,7 @@
 
     $("save-draft-button").addEventListener("click", () => {
         $("field-status").value = "draft";
+        form.requestSubmit();
     });
 
     $("publish-button").addEventListener("click", () => {
@@ -345,9 +372,10 @@
     window.addEventListener("portfolio-admin-signed-out", hideDashboard);
 
     // Recover authorization if authentication completed before this script loaded.
-    if (document.body.innerText.includes(
-        "Server verified this Microsoft account"
-    )) {
+    if (
+        window.portfolioAdminAuthorized ||
+        document.body.innerText.includes("Server verified this Microsoft account")
+    ) {
         showDashboard();
     }
 })();

@@ -5,13 +5,17 @@
   "main": "src/functions/*.js",
   "scripts": {
     "start": "func start",
-    "test": "echo \"No tests yet...\""
+    "check": "node --check src/functions/adminContent.js && node --check src/functions/adminMe.js && node --check src/functions/publicContent.js && node --check src/functions/contact.js && node --check src/functions/resume.js && node --check src/functions/stats.js && node --check src/functions/track.js && node --check src/services/contentStore.js && node --check src/shared/adminHttp.js && node --check src/shared/auth.js && node --check src/shared/contentValidation.js && node --check src/shared/cosmos.js",
+    "test": "npm run check"
   },
   "dependencies": {
     "@azure/communication-email": "^1.1.0",
     "@azure/cosmos": "^4.10.2",
     "@azure/functions": "^4.17.1",
     "@azure/identity": "^4.14.1",
-    "@azure/storage-blob": "^12.34.0"
+    "@azure/storage-blob": "^12.34.0",
+    "dotenv": "^18.0.10",
+    "jose": "^6.2.19",
+    "sanitize-html": "^2.18.2"
   }
 }

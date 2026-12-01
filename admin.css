@@ -408,10 +408,21 @@ textarea:focus {
     color: var(--cyan);
     background: transparent;
     font-size: 12px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.content-item-actions button:hover {
+    border-color: rgba(66, 232, 237, 0.5);
+    background: rgba(66, 232, 237, 0.08);
 }
 
 .content-item-actions .delete-button {
     color: var(--danger);
+}
+
+.content-item-actions .delete-button:hover {
+    border-color: rgba(255, 114, 114, 0.5);
+    background: rgba(255, 114, 114, 0.08);
 }
 
 .content-badge {

@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "esbuild auth.js --bundle --minify --outfile=../admin-auth.js && esbuild admin-dashboard.js --bundle --minify --outfile=../admin-dashboard.js",
+    "dev": "node dev-server.cjs",
+    "test": "node --check admin-dashboard.js && node --check dev-server.cjs"
   },
   "keywords": [],
   "author": "",
