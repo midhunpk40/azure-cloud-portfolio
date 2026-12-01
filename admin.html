@@ -1,0 +1,458 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0b091a">
+
+    <title>Portfolio Admin | Control Center</title>
+
+    <link rel="stylesheet" href="./admin.css">
+
+    <script src="./admin-auth.js" defer></script>
+    <script src="./admin-dashboard.js" defer></script>
+</head>
+
+<body>
+    <main class="admin-shell">
+
+        <header class="topbar">
+            <a href="./index.html" class="brand">
+                <span class="brand-mark">MP</span>
+                <span>PORTFOLIO <strong>ADMIN</strong></span>
+            </a>
+
+            <a href="./index.html" class="back-link">
+                ← View website
+            </a>
+        </header>
+
+        <!-- MICROSOFT AUTHENTICATION -->
+        <section class="login-card" id="login-section">
+
+            <p class="eyebrow">PRIVATE ADMINISTRATION</p>
+
+            <h1>Portfolio <span>Control</span></h1>
+
+            <p class="intro">
+                Sign in with your authorized Microsoft account
+                to manage portfolio content.
+            </p>
+
+            <div
+                id="auth-status"
+                class="status"
+                role="status"
+                aria-live="polite"
+            >
+                Initializing secure sign-in...
+            </div>
+
+            <button
+                id="login-button"
+                class="primary-button"
+                type="button"
+                hidden
+            >
+                Sign in with Microsoft
+            </button>
+
+            <section id="account-panel" class="account-panel" hidden>
+
+                <p class="section-label">SIGNED-IN ACCOUNT</p>
+
+                <div class="account-row">
+                    <span>Name</span>
+                    <strong id="account-name"></strong>
+                </div>
+
+                <div class="account-row">
+                    <span>Email / username</span>
+                    <strong id="account-email"></strong>
+                </div>
+
+                <div class="account-row">
+                    <span>Account object ID</span>
+                    <strong id="account-oid" class="claim-value"></strong>
+                </div>
+
+                <div class="account-row">
+                    <span>Tenant ID</span>
+                    <strong id="account-tenant" class="claim-value"></strong>
+                </div>
+
+                <div
+                    id="token-status"
+                    class="status"
+                    role="status"
+                    aria-live="polite"
+                >
+                    Waiting for API verification...
+                </div>
+
+                <button
+                    id="token-button"
+                    class="secondary-button"
+                    type="button"
+                    hidden
+                >
+                    Retry API verification
+                </button>
+
+                <button
+                    id="logout-button"
+                    class="secondary-button"
+                    type="button"
+                    hidden
+                >
+                    Sign out
+                </button>
+
+            </section>
+
+            <p class="security-note">
+                Microsoft Entra ID authentication with server-side
+                administrator authorization.
+            </p>
+
+        </section>
+
+        <!-- CMS DASHBOARD -->
+        <section id="cms-dashboard" hidden>
+
+            <div class="dashboard-heading">
+                <div>
+                    <p class="eyebrow">CONTENT MANAGEMENT SYSTEM</p>
+                    <h1>Control <span>Center</span></h1>
+                    <p class="intro">
+                        Manage the projects and articles displayed on your portfolio.
+                    </p>
+                </div>
+
+                <div class="dashboard-actions">
+                    <button
+                        id="refresh-button"
+                        class="secondary-button"
+                        type="button"
+                    >
+                        ↻ Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div id="dashboard-status" class="status" role="status" aria-live="polite">
+                Waiting for administrator authorization...
+            </div>
+
+            <!-- CONTENT COUNTERS -->
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <span class="stat-label">PROJECTS</span>
+                    <strong id="project-count">—</strong>
+                    <span class="stat-caption">Stored projects</span>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-label">BLOG ARTICLES</span>
+                    <strong id="blog-count">—</strong>
+                    <span class="stat-caption">Stored articles</span>
+                </article>
+
+                <article class="stat-card">
+                    <span class="stat-label">DRAFTS</span>
+                    <strong id="draft-count">—</strong>
+                    <span class="stat-caption">Unpublished content</span>
+                </article>
+
+            </div>
+
+            <!-- CONTENT NAVIGATION -->
+            <section class="content-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">YOUR CONTENT</p>
+                        <h2>Manage portfolio</h2>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+
+                    <div class="tab-buttons">
+                        <button
+                            class="tab-button active"
+                            type="button"
+                            data-collection="projects"
+                        >
+                            Projects
+                        </button>
+
+                        <button
+                            class="tab-button"
+                            type="button"
+                            data-collection="blogs"
+                        >
+                            Blog articles
+                        </button>
+                    </div>
+
+                    <div class="toolbar-actions">
+
+                        <select id="status-filter" aria-label="Filter content">
+                            <option value="">All content</option>
+                            <option value="published">Published</option>
+                            <option value="draft">Drafts</option>
+                        </select>
+
+                        <button
+                            id="new-content-button"
+                            class="primary-button"
+                            type="button"
+                        >
+                            + Create new
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div id="content-list" class="content-list">
+                    <p class="empty-state">Sign in to load your content.</p>
+                </div>
+
+            </section>
+
+            <!-- EDITOR -->
+            <section id="editor-panel" class="content-panel editor-panel" hidden>
+
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">CONTENT EDITOR</p>
+                        <h2 id="editor-heading">Create content</h2>
+                    </div>
+
+                    <button
+                        id="close-editor-button"
+                        class="secondary-button"
+                        type="button"
+                    >
+                        Close
+                    </button>
+                </div>
+
+                <form id="content-form">
+
+                    <div class="form-grid">
+
+                        <label>
+                            Content ID
+                            <input
+                                id="field-id"
+                                name="id"
+                                type="text"
+                                placeholder="my-new-project"
+                                pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                                required
+                            >
+                            <small>Lowercase letters, numbers and hyphens.</small>
+                        </label>
+
+                        <label>
+                            Title
+                            <input
+                                id="field-title"
+                                name="title"
+                                type="text"
+                                maxlength="200"
+                                required
+                            >
+                        </label>
+
+                        <label>
+                            Category
+                            <input
+                                id="field-category"
+                                name="category"
+                                type="text"
+                                maxlength="100"
+                                required
+                            >
+                        </label>
+
+                        <label>
+                            Publishing status
+                            <select id="field-status" name="status">
+                                <option value="draft">Draft</option>
+                                <option value="published">Published</option>
+                            </select>
+                        </label>
+
+                    </div>
+
+                    <label class="checkbox-label">
+                        <input id="field-featured" type="checkbox">
+                        Featured content
+                    </label>
+
+                    <!-- PROJECT FIELDS -->
+                    <div id="project-fields" hidden>
+
+                        <h3>Project details</h3>
+
+                        <label>
+                            Subtitle
+                            <input id="project-subtitle" type="text">
+                        </label>
+
+                        <label>
+                            Short description
+                            <textarea id="project-short-description" rows="3"></textarea>
+                        </label>
+
+                        <label>
+                            Full description
+                            <textarea id="project-full-description" rows="5"></textarea>
+                        </label>
+
+                        <label>
+                            Highlights (one per line)
+                            <textarea id="project-highlights" rows="5"></textarea>
+                        </label>
+
+                        <label>
+                            Technology stack (one per line)
+                            <textarea id="project-tech-stack" rows="3"></textarea>
+                        </label>
+
+                        <div class="form-grid">
+
+                            <label>
+                                Icon
+                                <input id="project-icon" type="text" placeholder="☁️">
+                            </label>
+
+                            <label>
+                                PDF URL
+                                <input id="project-pdf-url" type="url">
+                            </label>
+
+                            <label>
+                                GitHub URL
+                                <input id="project-github-url" type="url">
+                            </label>
+
+                            <label>
+                                Live URL
+                                <input id="project-live-url" type="url">
+                            </label>
+
+                        </div>
+
+                        <label>
+                            Documentation JSON
+                            <textarea
+                                id="project-documentation"
+                                rows="10"
+                                spellcheck="false"
+                                placeholder='{"overview":"","environment":[],"steps":[],"results":[]}'
+                            ></textarea>
+                        </label>
+
+                    </div>
+
+                    <!-- BLOG FIELDS -->
+                    <div id="blog-fields" hidden>
+
+                        <h3>Article details</h3>
+
+                        <div class="form-grid">
+
+                            <label>
+                                Publication date
+                                <input id="blog-date" type="text" placeholder="2026-11-30">
+                            </label>
+
+                            <label>
+                                Reading time
+                                <input id="blog-read-time" type="text" placeholder="5 min read">
+                            </label>
+
+                            <label>
+                                Author
+                                <input id="blog-author" type="text">
+                            </label>
+
+                            <label>
+                                Author role
+                                <input id="blog-author-role" type="text">
+                            </label>
+
+                        </div>
+
+                        <label>
+                            Excerpt
+                            <textarea id="blog-excerpt" rows="3"></textarea>
+                        </label>
+
+                        <label>
+                            Tags (one per line)
+                            <textarea id="blog-tags" rows="3"></textarea>
+                        </label>
+
+                        <label>
+                            Related article IDs (one per line)
+                            <textarea id="blog-related-ids" rows="3"></textarea>
+                        </label>
+
+                        <label>
+                            Article content (HTML)
+                            <textarea
+                                id="blog-content"
+                                rows="16"
+                                spellcheck="false"
+                                placeholder="<h3>Introduction</h3><p>Write your article...</p>"
+                            ></textarea>
+                            <small>
+                                HTML is sanitized by the server before it is saved.
+                            </small>
+                        </label>
+
+                    </div>
+
+                    <div class="editor-actions">
+
+                        <button
+                            id="save-draft-button"
+                            class="secondary-button"
+                            type="button"
+                        >
+                            Save as draft
+                        </button>
+
+                        <button
+                            id="publish-button"
+                            class="primary-button"
+                            type="submit"
+                        >
+                            Save content
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+            <footer class="dashboard-footer">
+                <span>Portfolio CMS · Local development</span>
+                <span>Protected by Microsoft Entra ID</span>
+            </footer>
+
+        </section>
+
+    </main>
+</body>
+</html>

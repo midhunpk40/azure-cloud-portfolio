@@ -1,0 +1,24 @@
+{
+  "id": "serverless-azure-portfolio-platform",
+  "title": "Building Enterprise Serverless Web Platforms with Azure Static Web Apps, Functions & Cosmos DB",
+  "category": "Azure & Serverless",
+  "featured": false,
+  "date": "Oct 28, 2026",
+  "readTime": "7 min read",
+  "author": "Midhun P K",
+  "authorRole": "Cloud & DevOps Intern",
+  "excerpt": "How this portfolio was engineered: leveraging Azure Static Web Apps edge CDN, serverless Node.js Functions, Cosmos DB NoSQL visitor analytics, and automated GitHub Actions deployment.",
+  "tags": [
+    "Microsoft Azure",
+    "Static Web Apps",
+    "Azure Functions",
+    "Cosmos DB",
+    "Application Insights"
+  ],
+  "relatedIds": [
+    "zero-secret-ci-cd-aws-oidc",
+    "multi-az-3tier-architecture-aws"
+  ],
+  "content": "\n      <h3>Why Serverless on Microsoft Azure?</h3>\n      <p>Modern personal and enterprise web applications require near-instant global load times, zero idle hosting costs, and automated security patching. Azure Static Web Apps (SWA) combined with Azure Functions serverless compute and Azure Cosmos DB NoSQL persistence offers an unbeatable architecture for web scale.</p>\n\n      <h3>Architecture Overview</h3>\n      <p>The platform is partitioned into three decoupled serverless tiers:</p>\n      <ul class=\"blog-checklist\">\n        <li><strong>Edge Presentation:</strong> Pre-rendered static assets distributed globally across Microsoft Azure's global Point of Presence (PoP) network.</li>\n        <li><strong>Serverless Compute APIs:</strong> Lightweight Node.js Azure Functions triggered via HTTP requests for telemetry and form dispatching.</li>\n        <li><strong>Global Persistence Layer:</strong> Azure Cosmos DB serverless account storing visitor session documents with sub-10ms point-read latencies.</li>\n      </ul>\n\n      <h3>Visitor Telemetry Pipeline & Cosmos DB Binding</h3>\n      <p>When a visitor lands on the site, <code>analytics.js</code> executes a non-blocking POST request to the <code>/api/track</code> Azure Function. The function processes the request using input/output bindings:</p>\n      <pre><code>const { app } = require('@azure/functions');\nconst { CosmosClient } = require('@azure/cosmos');\n\napp.http('track', {\n  methods: ['POST'],\n  authLevel: 'anonymous',\n  handler: async (request, context) => {\n    const body = await request.json();\n    const pageId = body.pageId || 'home';\n    const client = new CosmosClient(process.env.COSMOS_CONNECTION_STRING);\n    const container = client.database('PortfolioDB').container('Visits');\n\n    await container.items.create({\n      id: context.invocationId,\n      pageId: pageId,\n      timestamp: new Date().toISOString()\n    });\n\n    return { status: 200, jsonBody: { tracked: true } };\n  }\n});</code></pre>\n\n      <h3>Security Hardening with staticwebapp.config.json</h3>\n      <p>Enterprise cloud security requires defense in depth. By configuring <code>staticwebapp.config.json</code>, the site enforces strict Content Security Policies, disables frame sniffing, and denies clickjacking vectors:</p>\n      <pre><code>{\n  \"globalHeaders\": {\n    \"X-Content-Type-Options\": \"nosniff\",\n    \"X-Frame-Options\": \"SAMEORIGIN\",\n    \"Referrer-Policy\": \"strict-origin-when-cross-origin\",\n    \"Content-Security-Policy\": \"default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com;\"\n  }\n}</code></pre>\n\n      <h3>Observability with Azure Application Insights</h3>\n      <p>By wiring Application Insights into Azure Functions, invocation runtimes, API dependency calls to Cosmos DB, and 5xx exception alerts are streamed into a unified dashboard, enabling real-time monitoring and proactive resolution.</p>\n    ",
+  "status": "published"
+}

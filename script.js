@@ -1,5 +1,5 @@
-/**
- * Midhun P K — World-Class Cloud & DevOps Portfolio Engine
+﻿/**
+ * Midhun P K â€” World-Class Cloud & DevOps Portfolio Engine
  * High-performance interactive UI, modals, network canvas, blog reader & API bindings
  */
 
@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initProjectFilters();
 
   // 7. Initialize Blog System (Filtering, Search & Reader Modal)
-  initBlogEngine();
+  Promise.resolve(window.BLOG_DATA_READY).finally(() => initBlogEngine());
 
   // 8. Initialize Skills Interactive Matrix & Filter Tabs
   initSkillsFilters();
@@ -393,7 +393,7 @@ function initProjectModals() {
     if (!projectData) return;
 
     currentActiveProjectId = projectId;
-    if (pdfModalTitle) pdfModalTitle.textContent = `${projectData.title} — Technical Report`;
+    if (pdfModalTitle) pdfModalTitle.textContent = `${projectData.title} â€” Technical Report`;
     if (pdfModalCategory) pdfModalCategory.textContent = `${projectData.category} Case Study`;
 
     const pdfWrapper = document.getElementById("pdf-frame-wrapper");
@@ -1081,3 +1081,4 @@ function initGlobalPage() {
     });
   }
 }
+

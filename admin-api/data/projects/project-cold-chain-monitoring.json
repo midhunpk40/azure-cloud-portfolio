@@ -1,0 +1,110 @@
+{
+  "id": "project-cold-chain-monitoring",
+  "title": "Cold-Chain Excursion Monitoring Platform",
+  "category": "Serverless & Event-Driven Architecture",
+  "featured": false,
+  "subtitle": "Built a serverless AWS platform using IoT Core, Lambda, and DynamoDB detecting temperature excursions and silent sensors in vaccine shipments, with Step Functions escalation, Cognito RBAC, and Terraform IaC.",
+  "shortDescription": "Built a serverless AWS platform using IoT Core, Lambda, and DynamoDB detecting temperature excursions and silent sensors in simulated vaccine shipments, automated alerts and escalation with EventBridge, Step Functions and SNS, secured a role-based API with Cognito, and provisioned everything with Terraform.",
+  "fullDescription": "A mission-critical, event-driven serverless IoT monitoring platform deployed on Amazon Web Services (AWS) to guarantee pharmaceutical integrity during vaccine cold-chain transit. The architecture ingests real-time telemetry from simulated IoT temperature and GPS sensors via AWS IoT Core, processing data with AWS Lambda microservices and persisting audit logs in Amazon DynamoDB. Using Amazon EventBridge rules and AWS Step Functions distributed state machines, the platform continuously analyzes sensor heartbeats to catch both temperature threshold excursions and silent sensor disconnects, triggering multi-tier automated alerts and escalation notifications through Amazon SNS. The application REST API is secured with Amazon Cognito User Pools implementing role-based access control (RBAC), and 100% of the AWS infrastructure is codified and provisioned using modular HashiCorp Terraform.",
+  "highlights": [
+    "Built a serverless AWS platform using IoT Core, Lambda, and DynamoDB that detects temperature excursions and silent sensors in simulated vaccine shipments.",
+    "Engineered automated anomaly detection logic in Lambda identifying threshold temperature breaches and tracking sensor heartbeat intervals to catch silent/dead devices.",
+    "Automated alerting and multi-stage incident escalation workflows with Amazon EventBridge rules, AWS Step Functions state machines, and Amazon SNS notifications.",
+    "Secured a role-based REST API using Amazon API Gateway and Amazon Cognito User Pools with fine-grained RBAC permissions.",
+    "Provisioned 100% of the multi-service AWS cloud infrastructure as reproducible Infrastructure as Code (IaC) using Terraform."
+  ],
+  "techStack": [
+    "AWS IoT Core",
+    "AWS Lambda",
+    "Amazon DynamoDB",
+    "Amazon EventBridge",
+    "AWS Step Functions",
+    "Amazon SNS",
+    "Amazon Cognito",
+    "Amazon API Gateway",
+    "Terraform (IaC)",
+    "Python 3.11",
+    "MQTT Protocol"
+  ],
+  "icon": "activity",
+  "pdfUrl": null,
+  "githubUrl": "https://github.com/midhunpk40/cold-chain",
+  "documentation": {
+    "overview": "Designed, implemented, and provisioned an event-driven serverless IoT cold-chain telemetry platform on AWS that detects temperature violations and silent sensor outages during vaccine transit, automating escalation workflows with Step Functions and provisioning entirely through Terraform.",
+    "environment": [
+      {
+        "label": "Cloud Platform",
+        "value": "Amazon Web Services (AWS)"
+      },
+      {
+        "label": "Architecture Pattern",
+        "value": "Serverless & Event-Driven Microservices"
+      },
+      {
+        "label": "IoT Ingestion",
+        "value": "AWS IoT Core (MQTT Topic Rules)"
+      },
+      {
+        "label": "Compute & Logic",
+        "value": "AWS Lambda (Python 3.11)"
+      },
+      {
+        "label": "NoSQL Database",
+        "value": "Amazon DynamoDB (On-Demand Telemetry)"
+      },
+      {
+        "label": "Workflow Escalation",
+        "value": "Amazon EventBridge & AWS Step Functions"
+      },
+      {
+        "label": "Alert Dispatch",
+        "value": "Amazon Simple Notification Service (SNS)"
+      },
+      {
+        "label": "Identity & Auth",
+        "value": "Amazon Cognito User Pools (RBAC)"
+      },
+      {
+        "label": "Infrastructure as Code",
+        "value": "HashiCorp Terraform (Modular IaC)"
+      }
+    ],
+    "steps": [
+      "Wrote modular Terraform code declaring IoT Core topic rules, DynamoDB tables, Lambda functions, EventBridge event buses, and Step Functions state machines.",
+      "Simulated cold-chain IoT temperature and GPS sensors publishing telemetry packets over MQTT to AWS IoT Core topic endpoints.",
+      "Configured IoT Core SQL rules to filter incoming sensor payloads and invoke Lambda ingestion functions with batch streaming.",
+      "Persisted time-series sensor telemetry in DynamoDB with partition keys structured by shipmentId and timestamps for fast point-in-time querying.",
+      "Implemented an AWS Step Functions state machine tracking sensor heartbeat intervals to catch silent or offline sensors and handle multi-stage escalation.",
+      "Set up Amazon EventBridge event patterns listening for excursion events and dispatching immediate high-priority alerts via Amazon SNS.",
+      "Deployed Amazon API Gateway REST endpoints authenticated with Amazon Cognito JWT authorizers, restricting escalation acknowledgments to authenticated operators."
+    ],
+    "results": [
+      {
+        "test": "IoT MQTT Ingestion",
+        "outcome": "Sensors stream telemetry payloads to AWS IoT Core with sub-50ms ingestion latency",
+        "status": "Pass"
+      },
+      {
+        "test": "Temperature Excursion Alerting",
+        "outcome": "Excursions beyond safe thresholds trigger EventBridge and SNS alert delivery within seconds",
+        "status": "Pass"
+      },
+      {
+        "test": "Silent Sensor Anomaly Tracking",
+        "outcome": "Step Functions detects missed heartbeat intervals and initiates automated timeout escalations",
+        "status": "Pass"
+      },
+      {
+        "test": "Cognito RBAC Security",
+        "outcome": "API Gateway restricts privileged operational actions to authenticated Cognito supervisor roles",
+        "status": "Pass"
+      },
+      {
+        "test": "Terraform IaC Deployment",
+        "outcome": "Entire multi-service cloud architecture deploys consistently and idempotently via Terraform",
+        "status": "Pass"
+      }
+    ]
+  },
+  "status": "published"
+}

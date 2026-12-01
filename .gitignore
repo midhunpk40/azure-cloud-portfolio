@@ -13,3 +13,5 @@ node_modules/
 .azurite/
 .vscode/
 *.log
+# Admin authentication build dependencies
+admin-build/node_modules/
