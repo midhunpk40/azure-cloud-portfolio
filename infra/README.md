@@ -1,38 +1,55 @@
 # Azure Infrastructure as Code
 
-This folder contains Bicep templates, reusable modules, and compiled ARM templates for the Azure Cloud Portfolio project.
+This directory contains Bicep templates, reusable modules, and compiled ARM templates for the Azure Cloud Portfolio project.
 
-## 1. Inventory vs. Provisioning Templates
+## 1. Template Overview
 
-### `main.bicep` — Existing Production Resource Inventory
-- References the **13 existing production resources** in `azurefinalprojectRG` using the `existing` keyword:
-  - `portfolio-cosmos-midhun` (Cosmos DB)
-  - `portfolio-visitor-api-midhun` (Function App & Application Insights)
-  - `ASP-azurefinalprojectRG-a264` (App Service Plan)
-  - `portfoliostoremidhun` (Storage Account)
-  - `midhun-azure-portfolio` (Static Web App)
-  - `kv-midhun-portfolio-01` (Key Vault)
-  - `acs-midhun-portfolio` & `ecs-midhun-portfolio` (Communication & Email Services)
-  - `Application Insights Smart Detection`, `portfolio-alerts`, `portfolio-exception-alert` (Action Groups & Metric Alerts)
-- **Safe by design:** Does not create, modify, or recreate production resources.
+| Template | Purpose | Scope / Safety |
+|---|---|---|
+| `main.bicep` (`main.json`) | Existing production resource inventory | Read-only `existing` references in `azurefinalprojectRG`; does not provision or modify resources |
+| `provision.bicep` (`provision.json`) | Modular test/staging environment provisioning | Provisions a **subset** of services in a separate non-production resource group; does not reproduce the complete production environment |
+| `storage.bicep` (`storage.json`) | Standalone Storage Account provisioning | Provisions a single StorageV2 account (`Standard_LRS`, HTTPS-only, TLS 1.2) |
 
-### `provision.bicep` & `modules/*.bicep` — Reusable Environment Provisioning
-Parameterized modules for provisioning a **separate test or staging environment** without colliding with production:
+## 2. Existing Production Inventory (`main.bicep`)
 
-| File | Purpose |
-|---|---|
-| `modules/storage.bicep` | StorageV2 (`Standard_LRS`, HTTPS-only, TLS 1.2, private `portfolio-cms` & `portfolio-assets` containers) |
-| `modules/cosmos.bicep` | Serverless Cosmos DB account, SQL database (`portfolio`), and container (`visitors`, partition key `/pageId`) |
-| `modules/keyvault.bicep` | RBAC-enabled Key Vault with soft delete enabled |
-| `modules/monitoring.bicep` | Log Analytics workspace, Application Insights (`web`), and Action Group |
-| `modules/staticwebapp.bicep` | Azure Static Web App (`Free` or `Standard`) |
-| `modules/functionapp.bicep` | Consumption Plan + Function App (`SystemAssigned` MI, HTTPS-only, TLS 1.2, Node 24) + `Storage Blob Data Contributor` RBAC assignment |
-| `provision.bicep` | Composes all modules above using `envPrefix` and explicit unique resource names |
+`main.bicep` documents the **13 existing production resources** in `azurefinalprojectRG` using the Bicep `existing` keyword:
 
-### `storage.bicep` — Standalone Storage Account Template
-Standalone parameterized Storage Account template (`Standard_LRS`, `centralindia`, HTTPS-only, TLS 1.2).
+- `portfolio-cosmos-midhun` — Azure Cosmos DB account
+- `portfolio-visitor-api-midhun` — Azure Functions app and Application Insights component
+- `ASP-azurefinalprojectRG-a264` — App Service Plan
+- `portfoliostoremidhun` — Azure Storage Account
+- `midhun-azure-portfolio` — Azure Static Web App
+- `kv-midhun-portfolio-01` — Azure Key Vault
+- `acs-midhun-portfolio` — Azure Communication Services
+- `ecs-midhun-portfolio` — Azure Email Communication Services
+- `Application Insights Smart Detection` — Action Group
+- `portfolio-alerts` — Action Group and Failed Requests Metric Alert
+- `portfolio-exception-alert` — Exceptions Metric Alert
 
-## 2. Local Validation & Compilation
+`main.bicep` outputs `resourceInventory` and cannot create or alter these production resources.
+
+## 3. Test / Staging Provisioning (`provision.bicep` & `modules/*.bicep`)
+
+`provision.bicep` composes six reusable modules for deploying an isolated test or staging environment into a **separate resource group** with unique resource names:
+
+| Module | Resources Defined | Key Security / Runtime Settings |
+|---|---|---|
+| `modules/storage.bicep` | StorageV2 account, default blob service, private containers (`portfolio-cms`, `portfolio-assets`) | `supportsHttpsTrafficOnly: true`, `minimumTlsVersion: 'TLS1_2'`, `allowBlobPublicAccess: false` |
+| `modules/cosmos.bicep` | Serverless Cosmos DB (`GlobalDocumentDB`), SQL database (`portfolio`), container (`visitors`, `/pageId`) | `minimalTlsVersion: 'Tls12'` |
+| `modules/keyvault.bicep` | Azure Key Vault (`standard` SKU) | `enableRbacAuthorization: true`, `enableSoftDelete: true` (90 days) |
+| `modules/monitoring.bicep` | Log Analytics workspace (`PerGB2018`, 30-day retention), Application Insights (`web`), Action Group | Links Application Insights to Log Analytics |
+| `modules/staticwebapp.bicep` | Azure Static Web App (`Free` or `Standard`) | `stagingEnvironmentPolicy: 'Enabled'` |
+| `modules/functionapp.bicep` | Consumption Plan (`Y1`), Windows Function App (`SystemAssigned` MI), `Storage Blob Data Contributor` RBAC assignment | `httpsOnly: true`, `minTlsVersion: '1.2'`, `ftpsState: 'Disabled'`, Node 24 (`~24`), Functions `~4` |
+
+> **Scope Limitation:** `provision.bicep` does not reproduce the complete production environment. For example, Azure Communication Services (`acs-midhun-portfolio` / `ecs-midhun-portfolio`), Microsoft Entra ID app registrations, production metric alert rules, `AzureWebJobsStorage`, and Key Vault secrets/references must be configured separately.
+
+## 4. Standalone Storage Template (`storage.bicep`)
+
+`storage.bicep` is a standalone, parameterized template for provisioning a single `Microsoft.Storage/storageAccounts@2023-05-01` (`StorageV2`) resource in `centralindia` (default) with `Standard_LRS` (supports `Standard_LRS`, `Standard_GRS`, `Standard_ZRS`, `Standard_RAGRS`, `Standard_RAGZRS`), `supportsHttpsTrafficOnly: true`, and `minimumTlsVersion: 'TLS1_2'`.
+
+## 5. Validation Commands
+
+### Local Bicep Compilation (No Azure Changes)
 
 ```powershell
 az bicep build --file infra/main.bicep
@@ -40,20 +57,17 @@ az bicep build --file infra/storage.bicep
 az bicep build --file infra/provision.bicep
 ```
 
-Local compilation checks Bicep syntax and generates ARM JSON without deploying resources.
+### Read-Only ARM Validation & What-If
 
-### Azure Resource Manager Validation & What-If (Read-Only)
-
-For the existing-resource inventory template (`main.bicep`):
+For the existing production inventory (`main.bicep`):
 
 ```powershell
 az deployment group validate --resource-group azurefinalprojectRG --template-file infra/main.bicep
 az deployment group what-if --resource-group azurefinalprojectRG --template-file infra/main.bicep
 ```
 
-## 3. Deployment Safety
+## 6. Deployment Safety
 
-- **Existing production resource group:** `azurefinalprojectRG` (`main.bicep` is strictly an inventory/reference template).
-- **Provisioning templates (`provision.bicep`, `modules/*.bicep`, `storage.bicep`):** Intended only for separate test/staging resource groups with unique resource names.
-- Never deploy `provision.bicep` or `storage.bicep` into `azurefinalprojectRG` with colliding names.
-- Always inspect `az deployment group validate` and `az deployment group what-if` results before any deployment.
+- **Production resource group:** `azurefinalprojectRG` is managed outside `provision.bicep`. Do not run `az deployment group create` against `azurefinalprojectRG` using `provision.bicep` or `storage.bicep`.
+- **Test/staging isolation:** Always deploy `provision.bicep` or `storage.bicep` into a dedicated test resource group with globally unique resource names.
+- **Pre-deployment review:** Always inspect `az deployment group validate` and `az deployment group what-if` output before executing any deployment, and review billing/tier implications before provisioning new resources.

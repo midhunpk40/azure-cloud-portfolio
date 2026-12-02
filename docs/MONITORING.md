@@ -18,12 +18,12 @@ Based on the production Application Insights telemetry review:
 
 - **24-hour request volume:** **133 requests** in the last 24 hours.
 - **24-hour failure count:** **2 failures** (~**1.5%** failure rate).
-- **Root cause of the 2 failures:** Two isolated **HTTP 499** (client-cancelled) responses recorded on **December 1**.
+- **Failed request details:** Two isolated **HTTP 499** responses recorded on **December 1**.
 - **7-day investigation:** Across the 7-day window, there was **one HTTP 499 each** for `track` and `publicContent`.
-- **Dependency health:** **No correlated dependency failures** (Azure Cosmos DB, Azure Blob Storage, and Microsoft Entra JWKS calls showed zero correlated failures).
+- **Dependency health:** **No correlated dependency failures** were observed (Azure Cosmos DB, Azure Blob Storage, and Microsoft Entra JWKS calls showed zero correlated failures).
 
 ### Interpretation
-HTTP 499 indicates the client browser closed the HTTP connection before the server finished sending the response (for example, quick page navigation or tab close). Because there are no correlated dependency failures or 5xx server exceptions, backend health is normal.
+HTTP 499 typically indicates the client closed the connection before the server completed its response (for example, quick page navigation, tab closure, or request cancellation). While client-side cancellation is a plausible explanation, the underlying client-side cause cannot be proven from server-side telemetry alone. Because no correlated dependency failures or 5xx server exceptions were observed, backend service health appears normal.
 
 ## 3. Recommended Operational Checks
 
