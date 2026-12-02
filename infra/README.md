@@ -40,4 +40,20 @@ az bicep build --file infra/storage.bicep
 az bicep build --file infra/provision.bicep
 ```
 
-> **Safety Rule:** Do not run `az deployment group create` against `azurefinalprojectRG` with `provision.bicep` or `storage.bicep`. Always use a separate test resource group and unique resource names.
+Local compilation checks Bicep syntax and generates ARM JSON without deploying resources.
+
+### Azure Resource Manager Validation & What-If (Read-Only)
+
+For the existing-resource inventory template (`main.bicep`):
+
+```powershell
+az deployment group validate --resource-group azurefinalprojectRG --template-file infra/main.bicep
+az deployment group what-if --resource-group azurefinalprojectRG --template-file infra/main.bicep
+```
+
+## 3. Deployment Safety
+
+- **Existing production resource group:** `azurefinalprojectRG` (`main.bicep` is strictly an inventory/reference template).
+- **Provisioning templates (`provision.bicep`, `modules/*.bicep`, `storage.bicep`):** Intended only for separate test/staging resource groups with unique resource names.
+- Never deploy `provision.bicep` or `storage.bicep` into `azurefinalprojectRG` with colliding names.
+- Always inspect `az deployment group validate` and `az deployment group what-if` results before any deployment.

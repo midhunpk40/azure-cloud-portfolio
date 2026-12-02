@@ -4,11 +4,11 @@
 
 The **Azure Cloud & DevOps Portfolio Platform** integrates a static frontend (`Azure Static Web Apps`), a serverless `Node.js 24` (`Azure Functions v4`) backend, `Azure Cosmos DB` visitor analytics, `Azure Blob Storage` for private CMS records and signed resume downloads, `Azure Communication Services` for contact emails, `Azure Key Vault`, `Application Insights`, and `Microsoft Entra ID` for administrator authentication.
 
-## 2. Deployment Baseline vs. Pending Local Changes
+## 2. Deployment Baseline vs. Branch State
 
 - **Previous Production Baseline (PR #1):** PR #1 was previously merged to `main`, and the earlier Static Web Apps (`midhun-azure-portfolio`) and Azure Functions (`portfolio-visitor-api-midhun`) production deployments succeeded.
 - **Direct Backend Update:** The updated `backend/` (including `publicContent`, `adminMe`, `adminContent`, and `backend/.funcignore`) was deployed directly to `portfolio-visitor-api-midhun` and verified against production endpoints.
-- **Uncommitted Local Additions (Not Yet Committed or Deployed via CI):** The new modular Bicep files (`infra/modules/*.bicep`, `infra/provision.bicep`, `infra/provision.json`), updated `infra/README.md`, root `README.md`, and `docs/*` documentation exist in the local working tree and have **not** yet been committed or deployed.
+- **Branch State (`portfolio-redesign-development`):** Commit `638e9f8` has been created and pushed to `portfolio-redesign-development` with the documentation and reusable Bicep additions (`README.md`, `docs/*`, `infra/modules/*.bicep`, `infra/provision.bicep`, `infra/provision.json`, `infra/README.md`). These additions are **not yet merged into `main`**, and **no deployment of these additions has occurred**.
 
 ## 3. Architecture & Implementation Summary
 
@@ -22,7 +22,7 @@ The **Azure Cloud & DevOps Portfolio Platform** integrates a static frontend (`A
   - `azure-functions-deploy.yml`: Deploys `backend/` to `portfolio-visitor-api-midhun`.
   - `azure-static-web-apps-agreeable-forest-0bbc72100.yml`: Builds `admin-build` bundles, strips non-public directories (`backend`, `admin-api`, `admin-build`, `infra`), and uploads `/` to `midhun-azure-portfolio`.
 
-## 3. Verified Production & Telemetry Findings
+## 4. Verified Production & Telemetry Findings
 
 - **Production Backend (`portfolio-visitor-api-midhun`):**
   - `GET /api/portfolio-content/projects` → HTTP `200` (5 published projects)
@@ -35,7 +35,7 @@ The **Azure Cloud & DevOps Portfolio Platform** integrates a static frontend (`A
   - Both failures were isolated HTTP `499` client-cancelled requests on December 1.
   - 7-day investigation showed one HTTP `499` each for `track` and `publicContent`, with no correlated dependency failures.
 
-## 4. Submission Checklist
+## 5. Submission Checklist
 
 ### Code & Infrastructure
 - [x] `admin-build` bundles (`admin-auth.js`, `admin-dashboard.js`) built and synchronized
@@ -52,8 +52,8 @@ The **Azure Cloud & DevOps Portfolio Platform** integrates a static frontend (`A
 - [x] Infrastructure ([infra/README.md](../infra/README.md))
 
 ### Pre-Submission Actions (Owner Approval Required)
-- [ ] Review `git status` and `git diff`, then commit changes on `portfolio-redesign-development`
-- [ ] Merge/push to `main` to trigger the updated Static Web Apps deployment
+- [x] Commit `638e9f8` created and pushed to `portfolio-redesign-development`
+- [ ] Merge `portfolio-redesign-development` into `main` to trigger the updated Static Web Apps deployment
 - [ ] Confirm Entra SPA Redirect URI includes `https://agreeable-forest-0bbc72100.5.azurestaticapps.net/admin.html`
 - [ ] Verify live production admin sign-in and CMS CRUD in the browser
 - [ ] Confirm Azure Cost Management billing/tier details in [COST.md](COST.md)
