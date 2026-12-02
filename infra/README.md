@@ -1,152 +1,43 @@
 # Azure Infrastructure as Code
 
-This folder contains Bicep templates and compiled ARM templates for the Azure cloud portfolio project.
+This folder contains Bicep templates, reusable modules, and compiled ARM templates for the Azure Cloud Portfolio project.
 
-## 1. Infrastructure templates
+## 1. Inventory vs. Provisioning Templates
 
-### `main.bicep` — Existing Resource Inventory
+### `main.bicep` — Existing Production Resource Inventory
+- References the **13 existing production resources** in `azurefinalprojectRG` using the `existing` keyword:
+  - `portfolio-cosmos-midhun` (Cosmos DB)
+  - `portfolio-visitor-api-midhun` (Function App & Application Insights)
+  - `ASP-azurefinalprojectRG-a264` (App Service Plan)
+  - `portfoliostoremidhun` (Storage Account)
+  - `midhun-azure-portfolio` (Static Web App)
+  - `kv-midhun-portfolio-01` (Key Vault)
+  - `acs-midhun-portfolio` & `ecs-midhun-portfolio` (Communication & Email Services)
+  - `Application Insights Smart Detection`, `portfolio-alerts`, `portfolio-exception-alert` (Action Groups & Metric Alerts)
+- **Safe by design:** Does not create, modify, or recreate production resources.
 
-This template references existing Azure resources using the `existing` keyword.
+### `provision.bicep` & `modules/*.bicep` — Reusable Environment Provisioning
+Parameterized modules for provisioning a **separate test or staging environment** without colliding with production:
 
-It currently documents 13 existing Azure resources, including:
-
-- Azure Static Web Apps
-- Azure Functions and App Service Plan
-- Azure Cosmos DB
-- Azure Storage Account
-- Azure Key Vault
-- Application Insights
-- Azure Communication Services
-- Azure Email Communication Services
-- Azure Monitor Action Groups and Metric Alerts
-
-**Important:** This is an inventory/reference template. It does not provision or recreate these resources.
-
-### `storage.bicep` — Storage Account Provisioning
-
-This template defines a provisionable Azure Storage Account.
-
-**Resource configuration:**
-
-| Setting | Configuration |
+| File | Purpose |
 |---|---|
-| Resource type | `Microsoft.Storage/storageAccounts` |
-| API version | `2023-05-01` |
-| Kind | `StorageV2` |
-| Default SKU | `Standard_LRS` |
-| Default location | `Central India` |
-| HTTPS-only traffic | Enabled |
-| Minimum TLS version | `TLS1_2` |
+| `modules/storage.bicep` | StorageV2 (`Standard_LRS`, HTTPS-only, TLS 1.2, private `portfolio-cms` & `portfolio-assets` containers) |
+| `modules/cosmos.bicep` | Serverless Cosmos DB account, SQL database (`portfolio`), and container (`visitors`, partition key `/pageId`) |
+| `modules/keyvault.bicep` | RBAC-enabled Key Vault with soft delete enabled |
+| `modules/monitoring.bicep` | Log Analytics workspace, Application Insights (`web`), and Action Group |
+| `modules/staticwebapp.bicep` | Azure Static Web App (`Free` or `Standard`) |
+| `modules/functionapp.bicep` | Consumption Plan + Function App (`SystemAssigned` MI, HTTPS-only, TLS 1.2, Node 24) + `Storage Blob Data Contributor` RBAC assignment |
+| `provision.bicep` | Composes all modules above using `envPrefix` and explicit unique resource names |
 
-**Configurable parameters:**
+### `storage.bicep` — Standalone Storage Account Template
+Standalone parameterized Storage Account template (`Standard_LRS`, `centralindia`, HTTPS-only, TLS 1.2).
 
-| Parameter | Description | Default |
-|---|---|---|
-| `storageAccountName` | Globally unique account name | Required |
-| `location` | Azure deployment region | `centralindia` |
-| `storageSku` | Storage redundancy SKU | `Standard_LRS` |
-| `tags` | Resource metadata | Project tags |
-
-Supported SKU values:
-
-- `Standard_LRS`
-- `Standard_GRS`
-- `Standard_ZRS`
-- `Standard_RAGRS`
-- `Standard_RAGZRS`
-
-Default resource tags:
-
-- `Project`: `AzureCloudPortfolio`
-- `Environment`: `Shared`
-- `ManagedBy`: `Bicep`
-
-**Template outputs:**
-
-- `storageAccountId`
-- `storageAccountName`
-- `storageAccountLocation`
-
-**Important:** Deploying this template with a new account name can create a new billable Azure resource.
-
-## 2. Compiled ARM templates
-
-- `main.json` is generated from `main.bicep`.
-- `storage.json` is generated from `storage.bicep`.
-
-Generate the templates using:
+## 2. Local Validation & Compilation
 
 ```powershell
 az bicep build --file infra/main.bicep
 az bicep build --file infra/storage.bicep
+az bicep build --file infra/provision.bicep
 ```
 
-The generated JSON files should remain synchronized with their corresponding Bicep source files.
-
-## 3. Validation
-
-### Local compilation
-
-```powershell
-az bicep build --file infra/main.bicep
-az bicep build --file infra/storage.bicep
-```
-
-Local compilation checks Bicep syntax and generates ARM JSON. It does not deploy resources.
-
-### Azure Resource Manager validation
-
-For the existing-resource inventory template:
-
-```powershell
-az deployment group validate --resource-group azurefinalprojectRG --template-file infra/main.bicep
-```
-
-### What-If preview
-
-```powershell
-az deployment group what-if --resource-group azurefinalprojectRG --template-file infra/main.bicep
-```
-
-For the storage template, use a separate test resource group and a unique storage account name before attempting provisioning.
-
-## 4. Deployment safety
-
-- The existing production resource group is `azurefinalprojectRG`.
-- `main.bicep` is intended for resource inventory and reference purposes.
-- `storage.bicep` is a provisioning template and must be reviewed before deployment.
-- Never assume that successful compilation means a template is safe to deploy.
-- Always inspect Azure validation and What-If results before deployment.
-- Do not deploy test resources into the production resource group.
-- Avoid recreating or modifying existing production resources unintentionally.
-- Consider resource costs, naming constraints, permissions, and dependencies before provisioning.
-
-No Azure resources are deployed by local Bicep compilation.
-
-## 5. Current implementation status
-
-| Area | Status |
-|---|---|
-| Existing Azure resource references | Implemented |
-| Storage account provisioning template | Implemented |
-| Configurable storage parameters | Implemented |
-| Reusable resource tags | Implemented |
-| HTTPS and TLS security configuration | Implemented |
-| Bicep compilation | Successful |
-| Compiled ARM templates | Generated |
-| Complete infrastructure provisioning | Not yet implemented |
-| Full-stack modular Bicep architecture | Future improvement |
-
-## 6. Future improvements
-
-Planned improvements include:
-
-- Reusable Bicep modules.
-- Parameterized resource configuration.
-- Consistent project resource tags.
-- Explicit managed identity and RBAC definitions.
-- Diagnostic settings and monitoring configuration.
-- Safe test-environment provisioning.
-- Expanded infrastructure validation and documentation.
-
-These improvements will be developed and validated separately before any production deployment.
+> **Safety Rule:** Do not run `az deployment group create` against `azurefinalprojectRG` with `provision.bicep` or `storage.bicep`. Always use a separate test resource group and unique resource names.
