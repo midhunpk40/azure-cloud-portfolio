@@ -12,6 +12,7 @@ const ALLOWED_ORIGINS = new Set([
     "http://localhost:8123",
     "https://agreeable-forest-0bbc72100.5.azurestaticapps.net",
     "https://agreeable-forest-0bbc72100-1.eastasia.5.azurestaticapps.net",
+    "https://portfolio.midhunpk.site",
     ...extraOrigins
 ]);
 
